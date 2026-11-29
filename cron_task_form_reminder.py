@@ -189,9 +189,9 @@ ws.addEventListener('message', (event) => {
         for (const r of recipients) {
             let msg = '';
             if (isFinal) {
-                msg = `⚠️ [MING AI - NHẮC HẸN KHẨN CẤP CHẶNG CUỐI]\n\nChào bạn ${r.name}!\nChỉ còn chưa đầy 4 TIẾNG nữa là đến hạn chót (17h00 hôm nay 22/11/2026) theo chỉ đạo của Anh Minh CEO.\n\nBạn vui lòng hoàn tất ngay biểu mẫu liệt kê đầu việc trong ca để hệ thống tổng hợp báo cáo cho Ban Giám Đốc nhé:\n👉 Link điền form: https://forms.gle/ZRkLuVJNd6K8U6BU7\n\n✨ Chú tâm từng chi tiết, trọn vẹn từng tách cà phê.`;
+                msg = `⚠️ [MING AI - NHẮC HẸN KHẨN CẤP CHẶNG CUỐI]\n\nChào bạn ${r.name}!\nChỉ còn chưa đầy 4 TIẾNG nữa là đến hạn chót (17h00 hôm nay 22/11/2026) theo chỉ đạo của Anh Minh CEO.\n\nBạn vui lòng hoàn tất ngay biểu mẫu liệt kê đầu việc trong ca để hệ thống tổng hợp báo cáo cho Ban Giám Đốc nhé:\n👉 Link điền form: https://forms.gle/ZRkLuVJNd6K8U6BU7\n\n✨ Tự do, Gắn kết, Hiệu suất.`;
             } else {
-                msg = `☕ [MING AI] Nhắc việc định kỳ biểu mẫu công việc ca\n\nChào bạn ${r.name}!\nMing AI gửi lời nhắc định kỳ theo chỉ đạo của Anh Minh CEO về việc hoàn tất biểu mẫu ghi nhận đầu việc ca:\n\n👉 Link điền form: https://forms.gle/ZRkLuVJNd6K8U6BU7\n⏰ Hạn chót nộp: Trước 17h00 ngày 22/11/2026.\n\nNếu bạn đã hoàn tất điền form rồi thì bạn có thể nhắn lại để Ming ghi nhận gạch tên nhé! Chúc bạn một ca làm việc tràn đầy năng lượng!\n\n✨ Chú tâm từng chi tiết, trọn vẹn từng tách cà phê.`;
+                msg = `☕ [MING AI] Nhắc việc định kỳ biểu mẫu công việc ca\n\nChào bạn ${r.name}!\nMing AI gửi lời nhắc định kỳ theo chỉ đạo của Anh Minh CEO về việc hoàn tất biểu mẫu ghi nhận đầu việc ca:\n\n👉 Link điền form: https://forms.gle/ZRkLuVJNd6K8U6BU7\n⏰ Hạn chót nộp: Trước 17h00 ngày 22/11/2026.\n\nNếu bạn đã hoàn tất điền form rồi thì bạn có thể nhắn lại để Ming ghi nhận gạch tên nhé! Chúc bạn một ca làm việc tràn đầy năng lượng!\n\n✨ Tự do, Gắn kết, Hiệu suất.`;
             }
             sendMsg(r.uid, msg);
         }

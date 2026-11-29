@@ -956,7 +956,7 @@ def send_monthly_survey(branch="all"):
         "👉 Mất khoảng 3 phút, cả nhà cùng vào chia sẻ thật lòng nhé:",
         form_url,
         "",
-        "🌱 'Sự thật bạn chia sẻ giúp cửa hàng tốt hơn cho chính bạn và đồng đội. Tử tế từ việc nhỏ nhất là cốt lõi của Ming.'"
+        "🌱 'Sự thật bạn chia sẻ giúp cửa hàng tốt hơn cho chính bạn và đồng đội. Tự do, Gắn kết, Hiệu suất.'"
     ]
     msg = chr(10).join(msg_lines)
     print(json.dumps({

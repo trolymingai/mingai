@@ -119,7 +119,7 @@ def format_message(emp_name, login, tasks, now_vn):
         tid = t['id']
         tname = t['name']
         deadline = t.get('date_deadline') or "Đang xử lý trong ngày"
-        link = f"{BASE_ERP_URL}/web#id={tid}&model=project.task&view_type=form"
+        link = f"{BASE_ERP_URL}/mail/view?model=project.task&res_id={tid}"
         msg += f"{idx}️⃣ Task #{tid}: {tname}\n"
         msg += f"   • Hạn chót: {deadline}\n"
         msg += f"   • Link vào task: {link}\n\n"
@@ -128,11 +128,12 @@ def format_message(emp_name, login, tasks, now_vn):
     msg += f"   • Tên đăng nhập (Login): {login}\n"
     msg += f"   • Mật khẩu khởi tạo: {INITIAL_PASSWORD}\n\n"
 
+    msg += f"📌 Link xem toàn bộ nhiệm vụ liên quan đến bạn: {BASE_ERP_URL}/odoo/action-616\n\n"
     msg += "👉 HƯỚNG DẪN HOÀN TẤT ĐẦU VIỆC:\n"
     msg += "1. Bấm vào link task tương ứng ở trên để mở trên điện thoại/máy tính.\n"
     msg += "2. Nhập Tên đăng nhập và Mật khẩu ở trên để đăng nhập (trình duyệt sẽ tự động lưu cho các lần sau).\n"
     msg += "3. Kiểm tra nội dung công việc và bấm nút [Hoàn tất] để đóng task trên hệ thống.\n\n"
-    msg += "✨ Chú tâm từng chi tiết, trọn vẹn từng tách cà phê."
+    msg += "✨ Tự do, Gắn kết, Hiệu suất."
     return msg
 
 def main():
