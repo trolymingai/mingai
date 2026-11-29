@@ -61,6 +61,15 @@ odoo_cli onboard_employee "<Họ tên>" "<Số điện thoại>" "<Email>" "<Chi
 
 ---
 
+## 6. Ghi Nhận Khen Thưởng & Tuyên Dương Nhân Sự Vào Odoo
+Khi CEO hoặc Cửa hàng trưởng khen ngợi, tuyên dương hoặc ghi nhận điểm cộng cho nhân viên:
+```bash
+odoo_cli add_recognition "<Tên hoặc SĐT nhân sự>" "<Nội dung khen ngợi / hành động tử tế>" "[Phân loại]"
+```
+*Lưu ý: Nếu nhân sự chưa có trên hệ thống Odoo, CLI sẽ trả về status "error" với thông báo không tìm thấy. AI KHÔNG ĐƯỢC bịa đặt là đã cập nhật, mà phải báo thật là chưa có hồ sơ và hướng dẫn cung cấp thông tin để tạo hồ sơ.*
+
+---
+
 ## 7. Kiểm Soát Tuân Thủ Vòng Lặp Kín & Ma Trận Leo Thang (Closed-Loop SLA)
 - Kiểm tra trạng thái hoàn thành checklist ca hôm nay:
   `odoo_cli check_shift_compliance "<Chi nhánh>" "<open / close>"`
@@ -68,23 +77,10 @@ odoo_cli onboard_employee "<Họ tên>" "<Số điện thoại>" "<Email>" "<Chi
   `odoo_cli escalate_shift "<Chi nhánh>" "<open / close>" "<level: 1|2|3>" "<Lý do trễ hạn>"`
 
 
-## 8. Giám Sát Tác Phong & Đồng Phục Đầu Ca (CEO Vương Minh Directive)
-Khi Ca trưởng hoặc CHT báo cáo tác phong đồng phục đầu ca vào nhóm Zalo:
-```bash
-odoo_cli record_uniform_check "<Chi nhánh>" "<Ca Sáng | Ca Chiều>" "<Tên Ca trưởng>" "<Danh sách nhân sự đạt>" "<Danh sách vi phạm>" "[Ghi chú hỗ trợ tại chỗ]"
-```
-Tự động tạo Task Odoo, gắn nhãn xanh [Đồng phục chuẩn] hoặc nhãn đỏ [Vi phạm tác phong] để tích lũy dữ liệu đánh giá KPI.
-
-Xuất báo cáo tổng hợp tỷ lệ tuân thủ đồng phục cuối tháng cho CEO:
-```bash
-odoo_cli uniform_monthly_report "[Tháng/Năm, vd: 11/2026]"
-```
-
-
 ---
 
 ## 9. Thăm Dò Nhịp Đập Nhân Sự Hàng Ngày (Daily HR Pulse - 14:30)
-Chủ động lấy câu hỏi văn hóa/thăm dò nhịp đập nhân sự theo đúng thứ trong tuần để đăng vào nhóm Zalo:
+Chủ động lấy câu hỏi văn hóa/thăm dò nhịp đập nhân sự theo đúng thứ trong tuần để đăng **DUY NHẤT** vào nhóm Zalo **"MING-Nơi chốn thứ 2"** (`6214157677241296400`). **TUYỆT ĐỐI KHÔNG** gửi dạng tin nhắn này vào các nhóm chi nhánh khác:
 ```bash
 odoo_cli send_daily_hr_pulse "<Chi nhánh>"
 ```
@@ -98,15 +94,36 @@ odoo_cli send_daily_hr_pulse "<Chi nhánh>"
 
 ---
 
-## 10. Checklist Ca Làm Việc Trực Tuyến & Báo Cáo Ca (Online Checklist & Shift Summary)
-Tạo bảng Checklist vận hành đầu ca / cuối ca trực tuyến trên Odoo ERP (có Link Tokenized để nhân sự mở trực tiếp trên điện thoại không cần đăng nhập):
+## 4. Quét Giám Sát Ca & Kích Hoạt Leo Thang CHT (Watchdog Escalation)
+Tự động quét toàn bộ 6 chi nhánh xem cửa hàng nào chưa nộp checklist và sinh cảnh báo cho CHT:
 ```bash
-odoo_cli create_shift_checklist "<Chi nhánh>" "<open | close>" "[Tên Ca trưởng]" "[Danh sách nhân sự trong ca]"
+odoo_cli escalate_missing_shifts [open|close]
 ```
-*Kết quả trả về:* `task_id`, `online_url` (định dạng: `https://erp.mingcoffeemore.com/my/tasks/<id>?access_token=<token>`).
+*Tự động cắm cờ Leo thang Level 2 lên Odoo và trả về thông điệp cảnh báo cá nhân hóa cho từng Quản lý (CHT).*
 
-Tổng hợp báo cáo tiến độ ca làm việc cho CEO Dương Vương Minh và Cửa Hàng Trưởng (những gì đã làm, chưa làm, task phát sinh):
+---
+
+## 5. Báo Cáo Flash Tức Thì Dành Cho CEO (Executive Flash Report)
+Tạo tóm tắt ngắn gọn 5-6 dòng gửi riêng cho CEO Dương Vương Minh qua Zalo cá nhân:
 ```bash
-odoo_cli get_daily_shift_summary "[Chi nhánh hoặc all]" "[YYYY-MM-DD]"
+odoo_cli get_ceo_executive_flash_report [open|close]
 ```
+*Tổng hợp nhanh: Tỷ lệ hoàn tất của 6 chi nhánh, nhiệt độ tủ mát (Min/Max so với chuẩn 2-4°C), áp suất máy pha (so với chuẩn 1.1-1.2 bar), cảnh báo trễ hạn và chốt két.*
 
+---
+
+## 6. Ghi Nhận Checklist Trực Tiếp Từ Hội Thoại Zalo (NLP Quick Check-in)
+Khi nhân sự báo cáo bằng lời nhắn ngắn trong nhóm Zalo hoặc chat riêng:
+```bash
+odoo_cli record_shift_survey "<Chi nhánh>" "<open|close>" "<Họ tên>" "<Nhiệt độ tủ mát>" "<Áp suất nồi hơi>" "<Tiền két>" "<Ghi chú>"
+```
+*Đồng thời lưu một bản ghi hoàn tất vào `survey.user_input` của Odoo Survey và đồng bộ task trên Odoo ERP.*
+
+---
+
+## 7. Giao Việc & Bổ Sung Nhiệm Vụ Phát Sinh Trong Ngày (Ad-hoc Tasks)
+Khi CHT hoặc CEO giao việc đột xuất cho chi nhánh trong ngày:
+```bash
+odoo_cli add_adhoc_task "<Chi nhánh>" "<Tiêu đề việc>" "[Tên nhân sự]" "[Hạn chót]" "[Mức độ ưu tiên: 0/1]"
+```
+*Tạo task trên Odoo Project của chi nhánh đó, gắn tag đỏ 'Nhiệm vụ phát sinh' và tự động tính vào tiến độ ca.*
