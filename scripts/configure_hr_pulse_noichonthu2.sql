@@ -1,4 +1,4 @@
--- Restrict Daily HR Pulse (14:30) exclusively to Zalo group "MING-Nơi chốn thứ 2" (6214157677241296400)
+-- Restrict Daily HR Pulse (14:30) exclusively to Zalo group "MING-Nơi chốn thứ 2" (6214157677241296400) with attached image
 BEGIN;
 
 UPDATE cron_jobs
@@ -25,7 +25,7 @@ INSERT INTO cron_jobs (
   'cron',
   '30 14 * * *',
   'Asia/Ho_Chi_Minh',
-  '{"kind": "agent_turn", "message": "Bây giờ là 14h30 chiều. Hãy gọi lệnh `odoo_cli send_daily_hr_pulse ''Ming Coffee''` để lấy nội dung câu hỏi mở nhân sự theo đúng thứ hôm nay.\n\nQUY TẮC BẮT BUỘC KHI TRẢ LỜI:\n- Câu trả lời của bạn sẽ được gửi TRỰC TIẾP vào nhóm Zalo ''MING-Nơi chốn thứ 2''.\n- CHỈ xuất ra DUY NHẤT phần nội dung chính của trường `message` từ kết quả lệnh trên.\n- TUYỆT ĐỐI KHÔNG chào anh Minh, KHÔNG nói ''Dạ em chào anh Minh...'', KHÔNG giải thích hay thêm bất kỳ câu dẫn nào trước hoặc sau nội dung chính."}'::jsonb,
+  '{"kind": "agent_turn", "message": "Bây giờ là 14h30 chiều. Hãy gọi lệnh `odoo_cli send_daily_hr_pulse ''Ming Coffee''` để lấy nội dung câu hỏi mở nhân sự theo đúng thứ hôm nay.\n\nQUY TẮC BẮT BUỘC:\n1. Gửi nội dung chính `message` kèm ảnh `/app/workspace/.media/hr_pulse_ming.jpg` vào nhóm Zalo.\n2. CHỈ xuất ra DUY NHẤT phần nội dung chính của trường `message` từ kết quả lệnh trên, đính kèm media `/app/workspace/.media/hr_pulse_ming.jpg`.\n3. TUYỆT ĐỐI KHÔNG chào anh Minh, KHÔNG nói ''Dạ em chào anh Minh...'', KHÔNG giải thích hay thêm bất kỳ câu dẫn nào."}'::jsonb,
   false,
   '2026-12-02 07:30:00+00',
   NOW(),
