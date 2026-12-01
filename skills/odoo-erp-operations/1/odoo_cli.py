@@ -831,6 +831,91 @@ def escalate_shift(branch, shift_type="open", level="1", reason=""):
     }, ensure_ascii=False, indent=2))
 
 
+
+def add_interaction_point(employee_name, reason="", branch="Ming Coffee", points=1):
+    models = get_models()
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_vn = now_utc + datetime.timedelta(hours=7)
+    month_str = now_vn.strftime("%m/%Y")
+    now_vn_str = now_vn.strftime("%Y-%m-%d %H:%M:%S")
+
+    emp = find_employee(employee_name) if employee_name and str(employee_name).lower() != "ẩn danh" else None
+    emp_label = emp["name"] if emp else (employee_name or "Nhân viên ẩn danh")
+    pt_res = add_interaction_point(emp_label, content, branch, 1)
+    if emp_label == "Nhân viên ẩn danh":
+        return {"status": "skipped", "reason": "anonymous"}
+
+    pid = find_project_id("Vận Hành - Toàn Hệ Thống (Chung)") or 1
+    tag_id = get_or_create_tag("Điểm tương tác", color=10)
+    task_title = f"[Điểm Tương Tác {month_str}] {emp_label}"
+
+    existing = models.execute_kw(
+        ODOO_DB, ODOO_UID, ODOO_API_KEY,
+        "project.task", "search_read",
+        [[["project_id", "=", pid], ["name", "=", task_title]]],
+        {"fields": ["id", "allocated_hours", "description"], "limit": 1}
+    )
+
+    if existing:
+        task_id = existing[0]["id"]
+        new_total = float(existing[0].get("allocated_hours") or 0.0) + float(points)
+        models.execute_kw(
+            ODOO_DB, ODOO_UID, ODOO_API_KEY,
+            "project.task", "write",
+            [[task_id], {"allocated_hours": new_total}]
+        )
+    else:
+        new_total = float(points)
+        task_vals = {
+            "name": task_title,
+            "project_id": pid,
+            "allocated_hours": new_total,
+            "description": f"Theo dõi Điểm thưởng tương tác tháng {month_str} của {emp_label} (tổng hợp từ nhóm MING-Nơi chốn thứ 2).",
+            "tag_ids": [(6, 0, [tag_id])] if tag_id else False,
+        }
+        if emp and emp.get("user_id"):
+            uid = emp["user_id"][0] if isinstance(emp["user_id"], list) else emp["user_id"]
+            task_vals["user_ids"] = [(6, 0, [uid])]
+        task_id = models.execute_kw(
+            ODOO_DB, ODOO_UID, ODOO_API_KEY,
+            "project.task", "create",
+            [task_vals]
+        )
+
+    models.execute_kw(
+        ODOO_DB, ODOO_UID, ODOO_API_KEY,
+        "project.task", "message_post",
+        [[task_id]],
+        {
+            "body": f"⭐ <b>+{points} Điểm tương tác</b> ({now_vn_str})<br/>• <b>Chi nhánh:</b> {branch}<br/>• <b>Nội dung:</b> {reason or 'Tương tác Daily HR Pulse'}<br/>• <b>Tổng điểm tháng {month_str}:</b> {int(new_total) if new_total.is_integer() else new_total}",
+            "message_type": "comment",
+            "subtype_xmlid": "mail.mt_comment"
+        }
+    )
+    return {"status": "success", "task_id": task_id, "employee": emp_label, "month": month_str, "total_points": new_total}
+
+def engagement_monthly_report(month_str=None):
+    models = get_models()
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    if not month_str:
+        month_str = now_vn.strftime("%m/%Y")
+    prefix = f"[Điểm Tương Tác {month_str}] "
+    tasks = models.execute_kw(
+        ODOO_DB, ODOO_UID, ODOO_API_KEY,
+        "project.task", "search_read",
+        [[["name", "=like", f"{prefix}%"]]],
+        {"fields": ["id", "name", "allocated_hours"], "order": "allocated_hours desc"}
+    )
+    board = [
+        {
+            "employee": t["name"].replace(prefix, "", 1),
+            "points": int(t["allocated_hours"]) if float(t.get("allocated_hours") or 0).is_integer() else t.get("allocated_hours"),
+            "task_id": t["id"],
+        }
+        for t in tasks
+    ]
+    print(json.dumps({"status": "success", "month": month_str, "leaderboard": board}, ensure_ascii=False, indent=2))
+
 def log_hr_pulse(branch, employee_name, pillar, sentiment, content, is_confidential=False):
     models = get_models()
     now_vn = get_vn_time()
@@ -2188,6 +2273,9 @@ if __name__ == "__main__":
             sys.exit(1)
         search_employee(sys.argv[2])
 
+    elif cmd == "engagement_monthly_report":
+        m = sys.argv[2] if len(sys.argv) > 2 else None
+        engagement_monthly_report(m)
     elif cmd == "log_hr_pulse":
         if len(sys.argv) < 7:
             print("Error: log_hr_pulse requires <branch> <employee> <pillar> <sentiment> <content> [is_confidential]")
