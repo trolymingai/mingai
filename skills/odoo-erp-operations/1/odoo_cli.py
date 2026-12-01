@@ -1049,41 +1049,71 @@ def daily_task_report():
     today_start_vn = now_vn.replace(hour=0, minute=0, second=0, microsecond=0)
     today_start_utc = today_start_vn - datetime.timedelta(hours=7)
     today_start_str = today_start_utc.strftime("%Y-%m-%d %H:%M:%S")
+    now_utc_str = now_utc.strftime("%Y-%m-%d %H:%M:%S")
 
     tasks = models.execute_kw(
         ODOO_DB, ODOO_UID, ODOO_API_KEY,
         "project.task", "search_read",
-        [["|",
+        [["|", "|",
           ["create_date", ">=", today_start_str],
+          ["write_date", ">=", today_start_str],
           ["state", "in", ["01_in_progress", "02_changes_requested"]]
         ]],
-        {"fields": ["id", "name", "project_id", "stage_id", "state", "create_date", "user_ids", "date_deadline"]}
+        {"fields": ["id", "name", "project_id", "stage_id", "state", "create_date", "write_date", "user_ids", "date_deadline"]}
     )
-    
-    by_project = {}
-    completed_count = 0
+
+    all_uids = {uid for t in tasks for uid in (t.get("user_ids") or [])}
+    user_map = {}
+    if all_uids:
+        users = models.execute_kw(
+            ODOO_DB, ODOO_UID, ODOO_API_KEY,
+            "res.users", "read",
+            [list(all_uids)],
+            {"fields": ["id", "name"]}
+        )
+        user_map = {u["id"]: u["name"] for u in users}
+
+    new_today = []
+    done_today = []
+    overdue_tasks = []
     in_progress_count = 0
+
     for t in tasks:
         pname = t["project_id"][1] if t["project_id"] else "Chung"
-        if pname not in by_project:
-            by_project[pname] = []
-        is_done = t.get("state") in ["1_done", "done"] or (t.get("stage_id") and "Hoàn tất" in t["stage_id"][1])
-        if is_done:
-            completed_count += 1
-        else:
-            in_progress_count += 1
-        by_project[pname].append({
+        assignees = [user_map.get(uid, f"UID#{uid}") for uid in (t.get("user_ids") or [])]
+        is_done = t.get("state") in ["1_done", "1_approved", "done"] or (t.get("stage_id") and "Hoàn tất" in t["stage_id"][1])
+        created_today = (t.get("create_date") or "") >= today_start_str
+        updated_today = (t.get("write_date") or "") >= today_start_str
+        deadline = t.get("date_deadline") or ""
+
+        item = {
             "id": t["id"],
             "name": t["name"],
-            "state": "DONE" if is_done else "IN_PROGRESS"
-        })
+            "project": pname,
+            "assignees": assignees or ["Chưa phân công"],
+            "deadline": deadline or None,
+        }
+
+        if created_today:
+            new_today.append(item)
+        if is_done and updated_today:
+            done_today.append(item)
+        if not is_done:
+            in_progress_count += 1
+            if deadline and deadline < now_utc_str:
+                overdue_tasks.append(item)
+
+    overdue_tasks.sort(key=lambda x: x["deadline"] or "")
 
     report_data = {
         "date": today_str,
-        "total_active": len(tasks),
-        "completed": completed_count,
-        "in_progress": in_progress_count,
-        "branches": by_project
+        "new_today_count": len(new_today),
+        "done_today_count": len(done_today),
+        "overdue_count": len(overdue_tasks),
+        "total_in_progress": in_progress_count,
+        "new_today": new_today[:15],
+        "done_today": done_today[:15],
+        "overdue_top": overdue_tasks[:10],
     }
     print(json.dumps({"status": "success", "data": report_data}, ensure_ascii=False, indent=2))
 
