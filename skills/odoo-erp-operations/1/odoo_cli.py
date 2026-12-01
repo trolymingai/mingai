@@ -841,7 +841,6 @@ def add_interaction_point(employee_name, reason="", branch="Ming Coffee", points
 
     emp = find_employee(employee_name) if employee_name and str(employee_name).lower() != "ẩn danh" else None
     emp_label = emp["name"] if emp else (employee_name or "Nhân viên ẩn danh")
-    pt_res = add_interaction_point(emp_label, content, branch, 1)
     if emp_label == "Nhân viên ẩn danh":
         return {"status": "skipped", "reason": "anonymous"}
 
@@ -931,6 +930,7 @@ def log_hr_pulse(branch, employee_name, pillar, sentiment, content, is_confident
     }
     pillar_desc = pillar_map.get(str(pillar).upper(), pillar)
     confidential_badge = "🔒 [BẢO MẬT - CHRO & CEO]" if is_confidential else "🌱 [CHIA SẺ NỘI BỘ - HR & CHT]"
+    pt_res = add_interaction_point(emp_label, content, branch, 1)
     emp_label = emp["name"] if emp else (employee_name or "Nhân viên ẩn danh")
     
     chatter_body = (
