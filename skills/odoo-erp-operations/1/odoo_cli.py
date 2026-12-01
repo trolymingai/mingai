@@ -1484,46 +1484,48 @@ def attendance_check_out(emp_identifier, check_out_time=None):
 def get_daily_hr_pulse_message(branch="Ming Coffee"):
     now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
     weekday = now_vn.weekday()
+    hour = now_vn.hour
+    time_ctx = "sáng nay" if hour < 12 else ("từ sáng tới giờ" if hour < 18 else "hôm nay từ sáng tới giờ")
 
     prompts = {
         0: [
             "Đầu tuần rồi cả nhà ơi! ☕",
-            "Năng lượng hôm nay của bạn đang ở mức nào? Chọn nhanh 1 số nhé: 1️⃣ Sung sức | 2️⃣ Bình thường | 3️⃣ Hơi đuối cần tiếp sức",
-            "💬 Trả lời nhanh 5 giây để Ming cộng **Điểm thưởng tương tác** tổng kết cuối tháng nha!"
+            f"Năng lượng {time_ctx} của bạn đang ở mức nào? Chọn nhanh 1 số nhé: 1️⃣ Sung sức | 2️⃣ Bình thường | 3️⃣ Hơi đuối cần tiếp sức",
+            "💬 Trả lời nhanh 5 giây để Ming cộng Điểm thưởng tương tác tổng kết cuối tháng nha!"
         ],
         1: [
-            "Ca trưa nay thế nào rồi cả nhà? ✨",
-            "Hôm nay ở quán có món nào khách khen ngon nhất hoặc khoảnh khắc nào dễ thương không? Kể nhanh 1 câu cho xôm nhé!",
-            "💬 Mỗi tương tác đều được Ming ghi nhận **Điểm thưởng tương tác** cuối tháng ạ!"
+            f"Từ sáng tới giờ cả nhà mình thế nào rồi nè? ✨",
+            f"Hôm nay ở quán có món nào khách khen ngon nhất hoặc khâu nào còn hơi vướng cần tối ưu không? Kể nhanh 1 câu cho xôm nhé!",
+            "💬 Mỗi chia sẻ đều được Ming ghi nhận Điểm thưởng tương tác cuối tháng ạ!"
         ],
         2: [
             "Giữa tuần rồi, tiếp sức nhau chút nha! 🌱",
-            "Hôm nay bạn muốn gửi lời cảm ơn hoặc thả 👍 cho đồng đội nào đã hỗ trợ mình trong ca? Tag nhẹ tên bạn ấy bên dưới nhé!",
-            "💬 Tương tác ngay để tích **Điểm thưởng tương tác** cuối tháng cho cả mình và đồng đội nha!"
+            f"Từ sáng tới giờ bạn muốn gửi lời cảm ơn hoặc thả 👍 cho đồng đội nào đã hỗ trợ mình trong ca? Tag nhẹ tên bạn ấy bên dưới nhé!",
+            "💬 Tương tác ngay để tích Điểm thưởng tương tác cuối tháng cho cả mình và đồng đội nha!"
         ],
         3: [
-            "Góc nhỏ giờ giải lao cùng Ming! ☕",
-            "Nếu được chọn 1 từ để mô tả không khí ca làm việc hôm nay của quán bạn, bạn chọn từ gì?",
-            "💬 Thả nhanh 1 từ bên dưới để Ming ghi nhận **Điểm thưởng tương tác** cuối tháng nhé!"
+            "Góc nhỏ cùng Ming! ☕",
+            f"Nếu chọn 1 điều quán mình làm tốt nhất và 1 điều nhỏ muốn cải thiện {time_ctx}, bạn chọn gì?",
+            "💬 Thả nhanh 1 dòng bên dưới để Ming ghi nhận Điểm thưởng tương tác cuối tháng nhé!"
         ],
         4: [
             "Sắp cuối tuần rồi cả nhà ơi! 🔥",
-            "Đội mình hôm nay sẵn sàng 'chiến' ca đông chưa? Chọn nhanh: 1️⃣ Sẵn sàng 100% | 2️⃣ Đang lên dây cót | 3️⃣ Cần đồng đội tiếp ứng",
-            "💬 Comment nhanh 5 giây để nhận **Điểm thưởng tương tác** tổng kết cuối tháng nha!"
+            f"Đội mình {time_ctx} chạy ca ổn chứ? Chọn nhanh: 1️⃣ Trơn tru 100% | 2️⃣ Hơi đông nhưng vui | 3️⃣ Cần tiếp ứng thêm",
+            "💬 Comment nhanh 5 giây để nhận Điểm thưởng tương tác tổng kết cuối tháng nha!"
         ],
         5: [
             "Thứ Bảy rực rỡ nha cả nhà! ✨",
-            "Hôm nay quán đông, có tình huống nào vui hoặc mẹo nhỏ nào giúp bạn xử lý order nhanh hơn không? Chia sẻ 1 dòng nhé!",
-            "💬 Chia sẻ ngay để Ming cộng **Điểm thưởng tương tác** cuối tháng cho bạn nha!"
+            f"Hôm nay quán đông, có mẹo nhỏ nào giúp bạn xử lý order nhanh hơn hoặc tình huống khách nào đáng nhớ không? Chia sẻ 1 dòng nhé!",
+            "💬 Chia sẻ ngay để Ming cộng Điểm thưởng tương tác cuối tháng cho bạn nha!"
         ],
         6: [
             "Chủ Nhật khép lại một tuần cố gắng! 🌱",
             "Tuần này điều gì ở quán làm bạn thấy vui nhất? Chọn nhanh: 1️⃣ Đồng đội hợp ý | 2️⃣ Khách dễ thương | 3️⃣ Vượt KPI ca đông",
-            "💬 Chọn nhanh 1 số để Ming ghi nhận **Điểm thưởng tương tác** tổng kết cuối tháng nhé!"
+            "💬 Chọn nhanh 1 số để Ming ghi nhận Điểm thưởng tương tác tổng kết cuối tháng nhé!"
         ]
     }
     lines = prompts.get(weekday, prompts[0])
-    return chr(10).join(lines) + "\n\n✨ Tự do, Gắn kết, Hiệu suất."
+    return chr(10).join(lines) + chr(10) * 2 + "✨ Tự do, Gắn kết, Hiệu suất."
 
 def create_shift_checklist_task(branch, shift_type, shift_leader=None, staff_list=None):
     """
