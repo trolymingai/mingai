@@ -430,9 +430,25 @@ def audit_checkin(target_date_str, dry_run=False):
 
     # TẦNG 3: Zero-Hallucination Action Policy
     if len(missing_branches) == 0:
-        audit_record["action"] = "SILENT_ALL_COMPLETED"
+        audit_record["action"] = "REPORT_ALL_COMPLETED"
+        d_obj = datetime.datetime.strptime(target_date_str, "%Y-%m-%d")
+        date_vn_formatted = d_obj.strftime("%d/%m/%Y")
+        branch_lines = [
+            f"• {stat['name']}: Đầy đủ ({stat['count']} ảnh)"
+            for stat in branch_stats.values()
+        ]
+        branch_text = "\n".join(branch_lines)
+        completed_msg = (
+            f"✅ [BÁO CÁO CHECK-IN CỬA HÀNG - NGÀY {date_vn_formatted}]\n\n"
+            f"Toàn bộ 5/5 chi nhánh đã check-in đầy đủ cho ngày {date_vn_formatted}:\n"
+            f"{branch_text}\n\n"
+            f"✨ Tự do, Gắn kết, Hiệu suất."
+        )
         print(f"\n✅ [TUÂN THỦ CHỈ ĐẠO] Toàn bộ 5/5 chi nhánh đã check-in đầy đủ cho ngày {target_date_str}.")
-        print("👉 HỆ THỐNG GIỮ IM LẶNG TUYỆT ĐỐI (KHÔNG GỬI BẤT KỲ TIN NHẮN NÀO VÀO NHÓM).")
+        print(f"\nNỘI DUNG TIN NHẮN BÁO CÁO ĐỦ:\n{completed_msg}")
+        if not dry_run:
+            ok = send_zalo_message(GROUP_ID, completed_msg)
+            print(f"[Zalo] Kết quả gửi báo cáo đủ vào nhóm {GROUP_ID}: {ok}")
     else:
         d_obj = datetime.datetime.strptime(target_date_str, "%Y-%m-%d")
         date_vn_formatted = d_obj.strftime("%d/%m/%Y")
