@@ -133,7 +133,8 @@ func (c *Channel) handleGroupMessage(msg protocol.GroupMessage) {
 	// Step 2: @mention gating — in group chats, Ming AI MUST ONLY respond when explicitly tagged or mentioned!
 	// We check both official Zalo mention tag (m.UID == botUID) and plaintext tag (@Ming, @Troly Ming, etc.)
 	wasMentioned := c.checkBotMentioned(msg.Data.Mentions) || isBotMentionedInText(content)
-	if c.RequireMention() && !wasMentioned {
+	isNoiChonThu2 := threadID == "6214157677241296400"
+	if c.RequireMention() && !wasMentioned && !isNoiChonThu2 {
 		c.GroupHistory().Record(threadID, channels.HistoryEntry{
 			Sender:    senderName,
 			SenderID:  senderID,
@@ -155,11 +156,23 @@ func (c *Channel) handleGroupMessage(msg protocol.GroupMessage) {
 		return
 	}
 
-	// Step 2b: Zero-Reply filter for social acks / courtesies even when tagged.
-	// If the message only consists of casual pleasantries (e.g., "@Ming AI ok", "@Ming AI cảm ơn", "@Ming AI dạ"),
-	// react with heart to silently confirm receipt without spamming the group chat with useless text.
+	// Step 2b: Handling empty mention and social ack filter
 	strippedContent := stripBotMentions(content)
-	if isSocialAckOrPleasantry(strippedContent) || isOnlyEmojiOrSticker(strippedContent) {
+	trimmed := strings.TrimSpace(strippedContent)
+
+	// Nếu người dùng chỉ tag tên bot (không kèm văn bản hỏi), bot chào hỏi lịch sự và sẵn sàng hỗ trợ
+	if trimmed == "" {
+		sess := c.session()
+		if sess != nil {
+			greeting := fmt.Sprintf("Dạ em chào %s ạ! Em có thể hỗ trợ gì cho anh/chị ạ? ✨", senderName)
+			_, _ = protocol.SendMessage(ctx, sess, threadID, protocol.ThreadTypeGroup, greeting)
+		}
+		return
+	}
+
+	// Zero-Reply filter for social acks: KHÔNG áp dụng cho Anh Minh CEO & Ban Điều Hành
+	isLeadership := senderName == "Vương Minh" || senderName == "Hồng Hoàng" || senderID == "3322195382887364919"
+	if !isLeadership && (isSocialAckOrPleasantry(strippedContent) || isOnlyEmojiOrSticker(strippedContent)) {
 		slog.Info("zalo_personal: received social ack/pleasantry with mention in group, sending heart reaction and muting text reply",
 			"group_id", threadID,
 			"sender", senderName,
@@ -505,7 +518,7 @@ func stripBotMentions(content string) string {
 func isSocialAckOrPleasantry(text string) bool {
 	trimmed := strings.TrimSpace(text)
 	if trimmed == "" {
-		return true // Empty message (e.g. only tagged bot)
+		return false
 	}
 
 	// Normalize: lower case and strip standard punctuation
