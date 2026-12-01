@@ -1500,7 +1500,7 @@ def get_daily_hr_pulse_message(branch="Ming Coffee"):
         ]
     }
     lines = prompts.get(weekday, prompts[0])
-    return chr(10).join(lines)
+    return chr(10).join(lines) + "\n\n✨ Tự do, Gắn kết, Hiệu suất."
 
 def create_shift_checklist_task(branch, shift_type, shift_leader=None, staff_list=None):
     """
