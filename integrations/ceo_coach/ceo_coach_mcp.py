@@ -40,6 +40,7 @@ os.makedirs(KB_BASE_DIR, exist_ok=True)
 
 DSN = os.environ.get("GOCLAW_POSTGRES_DSN", "postgres://goclaw:cd7bc3ebe5d9b7aeda4af251ecdac47e@postgres:5432/goclaw?sslmode=disable")
 AUTHORIZED_CEO_UID = "3322195382887364919"
+AUTHORIZED_ADMIN_UIDS = {"3322195382887364919", "131714954850459646", "4389254476838983876"}
 AUTHORIZED_NAMES = ["Vương Minh", "Dương Vương Minh", "Anh Minh", "CEO"]
 AGENT_KEY = "ming-ai"
 AGENT_ID = "01a1e29b-fcc0-74c1-acee-6321513a68ed"
@@ -48,7 +49,7 @@ TENANT_ID = "0193a5b0-7000-7000-8000-000000000001"
 def is_authorized(uid, name):
     uid_str = str(uid).strip() if uid else ""
     name_str = str(name).strip() if name else ""
-    if uid_str == AUTHORIZED_CEO_UID:
+    if uid_str in AUTHORIZED_ADMIN_UIDS:
         return True
     if any(n.lower() in name_str.lower() for n in AUTHORIZED_NAMES):
         return True

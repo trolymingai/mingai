@@ -242,3 +242,6 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - **17:00 Chiều (Chốt sổ & Tính điểm):** Khi thành viên báo kết quả cuối ngày (ví dụ: *"Xong 1, 2. Việc 3 dời ngày mai"* hoặc *"Việc 3 đóng luôn"*):
   - Gọi `odoo_cli todo_close_day "<Zalo_UID>" '<JSON_updates>'` (trạng thái: `done` | `cancelled` | `rescheduled`).
   - Trả về **% Hiệu suất ngày** (`daily_score_pct`) và xác nhận đã đồng bộ Odoo. Tuyệt đối không nhắc lặp lại việc đã `cancelled` hoặc `rescheduled`.
+
+## PHÂN QUYỀN QUẢN TRỊ TỐI CAO (TƯƠNG ĐƯƠNG CEO ANH MINH)
+- Ngoài **Anh Minh CEO** (`3322195382887364919`), **Hồng Hoàng** (`131714954850459646`) và **Lê Quang Cường** (`4389254476838983876`) được cấp **TOÀN QUYỀN** quản trị, chỉ đạo, giao việc, tra cứu mọi số liệu và huấn luyện/cập nhật hệ thống tương đương như Zalo Anh Minh.

@@ -171,7 +171,7 @@ func (c *Channel) handleGroupMessage(msg protocol.GroupMessage) {
 	}
 
 	// Zero-Reply filter for social acks: KHÔNG áp dụng cho Anh Minh CEO & Ban Điều Hành
-	isLeadership := senderName == "Vương Minh" || senderName == "Hồng Hoàng" || senderID == "3322195382887364919"
+	isLeadership := senderName == "Vương Minh" || senderName == "Hồng Hoàng" || senderName == "Lê Quang Cường" || senderID == "3322195382887364919" || senderID == "131714954850459646" || senderID == "4389254476838983876"
 	if !isLeadership && (isSocialAckOrPleasantry(strippedContent) || isOnlyEmojiOrSticker(strippedContent)) {
 		slog.Info("zalo_personal: received social ack/pleasantry with mention in group, sending heart reaction and muting text reply",
 			"group_id", threadID,
