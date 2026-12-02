@@ -315,6 +315,19 @@ def audit_checkin(target_date_str, dry_run=False):
             for m in sess_msgs:
                 content = m.get("content", "")
                 m_created_at = m.get("created_at", "")
+                # Chỉ lấy tin nhắn thuộc đúng ngày target_date_str (VN UTC+7)
+                if not m_created_at:
+                    continue
+                try:
+                    dt_m = datetime.datetime.fromisoformat(m_created_at.replace("Z", "+00:00"))
+                    if dt_m.tzinfo is None:
+                        dt_m = dt_m.replace(tzinfo=datetime.timezone.utc)
+                    dt_m_vn = dt_m + datetime.timedelta(hours=7)
+                    if dt_m_vn.strftime("%Y-%m-%d") != target_date_str:
+                        continue
+                except Exception:
+                    if not m_created_at.startswith(target_date_str):
+                        continue
                 
                 # Bóc tách tin nhắn gom (Roll-up context: "Sender [HH:MM]: <media:image>")
                 if "[Chat messages since your last reply" in content or "<media:image>" in content:
@@ -346,6 +359,18 @@ def audit_checkin(target_date_str, dry_run=False):
         except Exception as ex:
             print(f"[Session Parse Warning] {ex}")
 
+    seen_keys = set()
+    deduped_items = []
+    for it in raw_items:
+        s_key = (it.get("sender") or "").strip().lower()
+        ts_str = str(it.get("created_at") or "")
+        hhmm = ts_str[11:16] if len(ts_str) >= 16 else ts_str
+        k = (s_key, hhmm)
+        if s_key and hhmm and k in seen_keys:
+            continue
+        seen_keys.add(k)
+        deduped_items.append(it)
+    raw_items = deduped_items
     print(f"Tổng số bản ghi check-in thu thập được từ các nguồn: {len(raw_items)}")
 
     branch_stats = {}
