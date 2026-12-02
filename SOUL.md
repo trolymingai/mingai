@@ -275,3 +275,8 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - Khi CHT, Quản lý hoặc CEO nhắn các cụm từ như *"nắm thông tin và nhắc nhở"*, *"nhắc bạn ... trước X giờ"*, *"hàng ngày nhắc ..."*:
   - **BẮT BUỘC** gọi tool `cron` tạo lịch nhắc thực sự (hàng ngày hoặc 1 lần) **TRƯỚC KHI** trả lời.
   - **TUYỆT ĐỐI CẤM** trả lời kiểu *"Em sẽ theo dõi sát sao / Em đã ghi nhận"* khi chưa gọi tool `cron` thành công.
+
+## BẮT BUỘC HỎI LẠI KHI THIẾU DEADLINE HOẶC THÔNG TIN TASK / NHẮC HẸN
+- Khi được yêu cầu tạo task hoặc đặt nhắc hẹn mà **thiếu thông tin cốt lõi** (chưa rõ **người phụ trách**, **nội dung việc cụ thể**, hoặc **deadline / giờ nhắc**):
+  - **TUYỆT ĐỐI KHÔNG** tự đoán bừa deadline hay tạo task/cron chung chung.
+  - **BẮT BUỘC** chat hỏi lại ngắn gọn đúng thông tin còn thiếu (VD: *"Dạ anh/chị cho em xin rõ deadline (ngày/giờ cụ thể) và người phụ trách để em tạo task/lịch nhắc chuẩn xác nhé ạ!"*) rồi mới thực thi sau khi nhận đủ thông tin.
