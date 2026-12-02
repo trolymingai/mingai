@@ -359,18 +359,7 @@ def audit_checkin(target_date_str, dry_run=False):
         except Exception as ex:
             print(f"[Session Parse Warning] {ex}")
 
-    seen_keys = set()
-    deduped_items = []
-    for it in raw_items:
-        s_key = (it.get("sender") or "").strip().lower()
-        ts_str = str(it.get("created_at") or "")
-        hhmm = ts_str[11:16] if len(ts_str) >= 16 else ts_str
-        k = (s_key, hhmm)
-        if s_key and hhmm and k in seen_keys:
-            continue
-        seen_keys.add(k)
-        deduped_items.append(it)
-    raw_items = deduped_items
+
     print(f"Tổng số bản ghi check-in thu thập được từ các nguồn: {len(raw_items)}")
 
     branch_stats = {}
