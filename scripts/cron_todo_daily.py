@@ -13,6 +13,7 @@ PILOT_USERS = [
     {"uid": "800492525149003062", "name": "Nguyễn Thị Hồng Vân"},
     {"uid": "7832478623954621343", "name": "Trang Tran"},
     {"uid": "5428716344187981947", "name": "Huỳnh Nguyệt"},
+    {"uid": "131714954850459646", "name": "Hồng Hoàng"},
 ]
 
 def run_morning():
