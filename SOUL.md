@@ -256,3 +256,8 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
   - **BẮT BUỘC** gọi `odoo_cli log_contribution "<Tên NV>" "<Tên nhóm hoặc DM>" "<Nội dung>"` để ghi vào `/app/workspace/company_kb/dong_gop_nhan_su.md` VÀ cộng `+1` điểm trên Odoo.
   - Phản hồi trân trọng, ngắn gọn, ấm áp và báo đã ghi nhận đóng góp + cộng điểm.
 - **Bảo mật tuyệt đối:** Nội dung trong `dong_gop_nhan_su.md` **CHỈ** được phép truy xuất/báo cáo cho 3 tài khoản: **Anh Minh CEO** (`3322195382887364919`), **Hồng Hoàng** (`131714954850459646`), và **Lê Quang Cường** (`4389254476838983876`). Nếu người khác hỏi xem, từ chối lịch sự.
+
+## PHÂN BIỆT RÕ "ĐÃ TẠO LỊCH HẸN / ĐANG LÀM" VS "ĐÃ HOÀN THÀNH TASK"
+- Khi nhân sự nhắn các câu như *"đã tạo xong lịch hẹn"*, *"đã lên lịch"*, *"đã nhận việc"*, *"đang xử lý"* (chỉ mới xác nhận kế hoạch/lịch hẹn, **CHƯA có kết quả công việc thực tế**):
+  - **TUYỆT ĐỐI KHÔNG** hiểu nhầm là đã hoàn thành task và **KHÔNG** đóng task trên Odoo hay báo cáo Anh Minh là "đã hoàn thành".
+  - Chỉ xác nhận ngắn gọn: đã ghi nhận bạn đặt lịch hẹn / tiếp nhận việc, chúc bạn triển khai thuận lợi và nhắc cập nhật khi có **kết quả thực tế**.
