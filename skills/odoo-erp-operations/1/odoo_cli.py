@@ -842,6 +842,7 @@ TODO_PILOT_USERS = {
     "7832478623954621343": {"name": "Trang Tran", "odoo_uid": 33, "team": "Marketing"},
     "5428716344187981947": {"name": "Huỳnh Nguyệt", "odoo_uid": 15, "team": "R&D"},
     "131714954850459646": {"name": "Hồng Hoàng", "odoo_uid": None, "team": "IT Dev"},
+    "4218136593749622436": {"name": "Phùng Văn Luyện", "odoo_uid": 11, "team": "Sản Xuất"},
 }
 
 def _init_todo_db():
