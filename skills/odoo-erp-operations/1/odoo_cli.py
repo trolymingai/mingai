@@ -991,6 +991,21 @@ def todo_monthly_score(month_str=None):
     ]
     print(json.dumps({"status": "success", "month": month_str, "leaderboard": board}, ensure_ascii=False, indent=2))
 
+
+def log_contribution(employee_name, source_ctx, content):
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    now_str = now_vn.strftime("%Y-%m-%d %H:%M:%S")
+    kb_path = "/app/workspace/company_kb/dong_gop_nhan_su.md"
+    entry = f"- **[{now_str}]** **{employee_name}** ({source_ctx}): {content.strip()}\n"
+    try:
+        with open(kb_path, "a", encoding="utf-8") as f:
+            f.write(entry)
+    except Exception as e:
+        print(json.dumps({"status": "error", "error": str(e)}, ensure_ascii=False))
+        return
+    pt_res = add_interaction_point(employee_name, f"Đóng góp ({source_ctx}): {content[:120]}", source_ctx, 1)
+    print(json.dumps({"status": "success", "employee": employee_name, "kb_file": kb_path, "points": pt_res}, ensure_ascii=False))
+
 def add_interaction_point(employee_name, reason="", branch="Ming Coffee", points=1):
     models = get_models()
     now_utc = datetime.datetime.now(datetime.timezone.utc)
@@ -2438,6 +2453,8 @@ if __name__ == "__main__":
         todo_list_today(sys.argv[2])
     elif cmd == "todo_close_day":
         todo_close_day(sys.argv[2], sys.argv[3])
+    elif cmd == "log_contribution":
+        log_contribution(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "todo_monthly_score":
         todo_monthly_score(sys.argv[2] if len(sys.argv) > 2 else None)
     elif cmd == "engagement_monthly_report":
