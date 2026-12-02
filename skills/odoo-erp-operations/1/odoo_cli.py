@@ -914,13 +914,43 @@ def todo_create_batch(zalo_uid, items_json):
 def todo_list_today(zalo_uid):
     now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
     work_date = now_vn.strftime("%Y-%m-%d")
+    now_str = now_vn.strftime("%Y-%m-%d %H:%M:%S")
     conn = _init_todo_db()
     rows = conn.execute(
         "SELECT item_index, title, weight_pct, status, odoo_task_id FROM daily_todos WHERE zalo_uid = ? AND work_date = ? ORDER BY item_index",
         (str(zalo_uid), work_date)
     ).fetchall()
+
+    # Sync real-time state from Odoo so tasks ticked Done directly in Odoo are never re-reminded
+    tids = [r[4] for r in rows if r[4] and r[3] == "pending"]
+    odoo_states = {}
+    if tids:
+        try:
+            models = get_models()
+            otasks = models.execute_kw(
+                ODOO_DB, ODOO_UID, ODOO_API_KEY,
+                "project.task", "read",
+                [tids],
+                {"fields": ["id", "state"]}
+            )
+            odoo_states = {t["id"]: t.get("state") for t in otasks}
+        except Exception:
+            pass
+
+    items = []
+    for idx, title, pct, st, tid in rows:
+        ost = odoo_states.get(tid)
+        if st == "pending" and ost:
+            if ost in ["1_done", "1_approved", "done"]:
+                st = "done"
+                conn.execute("UPDATE daily_todos SET status = 'done', updated_at = ? WHERE zalo_uid = ? AND work_date = ? AND item_index = ?", (now_str, str(zalo_uid), work_date, idx))
+            elif ost in ["1_canceled", "cancel"]:
+                st = "cancelled"
+                conn.execute("UPDATE daily_todos SET status = 'cancelled', updated_at = ? WHERE zalo_uid = ? AND work_date = ? AND item_index = ?", (now_str, str(zalo_uid), work_date, idx))
+        items.append({"index": idx, "title": title, "weight_pct": pct, "status": st, "odoo_task_id": tid})
+
+    conn.commit()
     conn.close()
-    items = [{"index": r[0], "title": r[1], "weight_pct": r[2], "status": r[3], "odoo_task_id": r[4]} for r in rows]
     print(json.dumps({"status": "success", "work_date": work_date, "items": items}, ensure_ascii=False, indent=2))
 
 def todo_close_day(zalo_uid, updates_json):

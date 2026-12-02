@@ -36,9 +36,10 @@ def run_evening():
         )
         data = json.loads(out)
         items = data.get("items", [])
-        if not items:
+        pending = [it for it in items if it.get("status") == "pending"]
+        if not pending:
             continue
-        lines = [f"• {it['index']}. [{it['weight_pct']}%] {it['title']}" for it in items]
+        lines = [f"• {it['index']}. [{it['weight_pct']}%] {it['title']}" for it in pending]
         msg = (
             f"🕔 17:00 rồi {u['name']} ơi, mình cùng chốt To-do hôm nay nhé:\n"
             + "\n".join(lines) + "\n\n"
