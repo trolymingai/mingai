@@ -256,6 +256,62 @@ def create_task(project_id_or_name, title, description="", emp_identifier=None):
         "message": f"Tạo task #{task_id} thành công trên Odoo ERP."
     }, ensure_ascii=False, indent=2))
 
+
+def _send_ceo_dm_ws(message_text):
+    import base64, hashlib, os, socket, struct
+    token = os.environ.get("GOCLAW_GATEWAY_TOKEN", "")
+    if not token:
+        return False
+    try:
+        s = socket.create_connection(("127.0.0.1", 18790), timeout=5)
+        key = base64.b64encode(os.urandom(16)).decode()
+        req = (
+            "GET /ws HTTP/1.1\r\n"
+            "Host: 127.0.0.1:18790\r\n"
+            "Upgrade: websocket\r\n"
+            "Connection: Upgrade\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            "Sec-WebSocket-Version: 13\r\n\r\n"
+        )
+        s.sendall(req.encode())
+        resp = b""
+        while b"\r\n\r\n" not in resp:
+            chunk = s.recv(4096)
+            if not chunk:
+                break
+            resp += chunk
+
+        def send_frame(payload_str):
+            data = payload_str.encode("utf-8")
+            mask = os.urandom(4)
+            header = bytearray([0x81])
+            n = len(data)
+            if n < 126:
+                header.append(0x80 | n)
+            elif n < 65536:
+                header.append(0x80 | 126)
+                header.extend(struct.pack("!H", n))
+            else:
+                header.append(0x80 | 127)
+                header.extend(struct.pack("!Q", n))
+            header.extend(mask)
+            masked = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            s.sendall(bytes(header) + masked)
+
+        send_frame(json.dumps({"type": "req", "id": "auth", "method": "connect", "params": {"token": token, "user_id": "system"}}))
+        s.recv(4096)
+        send_frame(json.dumps({
+            "type": "req",
+            "id": f"ceo_{int(datetime.datetime.now().timestamp()*1000)}",
+            "method": "send",
+            "params": {"channel": "zalo-ming-ai", "to": "3322195382887364919", "message": message_text}
+        }))
+        s.recv(4096)
+        s.close()
+        return True
+    except Exception:
+        return False
+
 def complete_task(task_id, emp_identifier=None, note=""):
     models = get_models()
     task_id = int(task_id)

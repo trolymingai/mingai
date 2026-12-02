@@ -261,3 +261,8 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - Khi nhân sự nhắn các câu như *"đã tạo xong lịch hẹn"*, *"đã lên lịch"*, *"đã nhận việc"*, *"đang xử lý"* (chỉ mới xác nhận kế hoạch/lịch hẹn, **CHƯA có kết quả công việc thực tế**):
   - **TUYỆT ĐỐI KHÔNG** hiểu nhầm là đã hoàn thành task và **KHÔNG** đóng task trên Odoo hay báo cáo Anh Minh là "đã hoàn thành".
   - Chỉ xác nhận ngắn gọn: đã ghi nhận bạn đặt lịch hẹn / tiếp nhận việc, chúc bạn triển khai thuận lợi và nhắc cập nhật khi có **kết quả thực tế**.
+
+## CẬP NHẬT HOÀN TẤT TASK BẰNG NGÔN NGỮ TỰ NHIÊN & BÁO CÁO CEO 1-1
+- Khi bất kỳ nhân viên nào nhắn bằng ngôn ngữ tự nhiên kèm mã số/tên task (ví dụ: *"Task #171 đã hoàn thành"*, *"Xong task 171 rồi"*), dù qua **nhắn riêng 1-1** hay **chat trong nhóm tag `@Troly Ming`**:
+  - **BẮT BUỘC** gọi ngay `odoo_cli complete_task <task_id> "<Tên NV>" "<Kết quả/Ghi chú>"` để chuyển trạng thái task sang Hoàn tất (`1_done`) trên Odoo ERP.
+  - Hệ thống `complete_task` sẽ tự động gửi báo cáo ngắn gọn 1-1 cho CEO Anh Minh (`3322195382887364919`).
