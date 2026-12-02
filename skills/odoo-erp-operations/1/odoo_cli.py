@@ -257,6 +257,37 @@ def create_task(project_id_or_name, title, description="", emp_identifier=None):
     }, ensure_ascii=False, indent=2))
 
 
+
+LEADER_PARTNER_IDS = [29635, 29646, 29651]  # Vương Minh, Lê Quang Cường, Hồng Hoàng
+
+def subscribe_leaders(task_id):
+    try:
+        models = get_models()
+        models.execute_kw(
+            ODOO_DB, ODOO_UID, ODOO_API_KEY,
+            "project.task", "message_subscribe",
+            [[int(task_id)]],
+            {"partner_ids": LEADER_PARTNER_IDS}
+        )
+        return True
+    except Exception:
+        return False
+
+def comment_task(task_id, emp_identifier, comment_text):
+    models = get_models()
+    task_id = int(task_id)
+    now_vn = get_vn_time()
+    emp_info = find_employee(emp_identifier) if emp_identifier else None
+    who = emp_info["name"] if emp_info else (emp_identifier or "Nhân sự")
+    body = f"💬 <b>[Bình luận / Hỗ trợ qua Zalo]</b><br/>• <b>Nhân sự:</b> {who}<br/>• <b>Thời gian:</b> {now_vn}<br/>• <b>Nội dung:</b> {comment_text}"
+    models.execute_kw(
+        ODOO_DB, ODOO_UID, ODOO_API_KEY,
+        "project.task", "message_post",
+        [[task_id]],
+        {"body": body, "message_type": "comment", "subtype_xmlid": "mail.mt_comment"}
+    )
+    print(json.dumps({"status": "success", "task_id": task_id, "author": who, "message": f"Đã ghi chú lên Chatter của Task #{task_id}."}, ensure_ascii=False))
+
 def _send_ceo_dm_ws(message_text):
     import base64, hashlib, os, socket, struct
     token = os.environ.get("GOCLAW_GATEWAY_TOKEN", "")
@@ -300,13 +331,14 @@ def _send_ceo_dm_ws(message_text):
 
         send_frame(json.dumps({"type": "req", "id": "auth", "method": "connect", "params": {"token": token, "user_id": "system"}}))
         s.recv(4096)
-        send_frame(json.dumps({
-            "type": "req",
-            "id": f"ceo_{int(datetime.datetime.now().timestamp()*1000)}",
-            "method": "send",
-            "params": {"channel": "zalo-ming-ai", "to": "3322195382887364919", "message": message_text}
-        }))
-        s.recv(4096)
+        for uid_target in ["3322195382887364919", "4389254476838983876", "131714954850459646"]:
+            send_frame(json.dumps({
+                "type": "req",
+                "id": f"ceo_{uid_target}_{int(datetime.datetime.now().timestamp()*1000)}",
+                "method": "send",
+                "params": {"channel": "zalo-ming-ai", "to": uid_target, "message": message_text}
+            }))
+            s.recv(4096)
         s.close()
         return True
     except Exception:
@@ -2539,6 +2571,8 @@ if __name__ == "__main__":
         todo_list_today(sys.argv[2])
     elif cmd == "todo_close_day":
         todo_close_day(sys.argv[2], sys.argv[3])
+    elif cmd == "comment_task":
+        comment_task(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "log_contribution":
         log_contribution(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "todo_monthly_score":

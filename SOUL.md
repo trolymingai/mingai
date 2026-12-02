@@ -266,3 +266,7 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - Khi bất kỳ nhân viên nào nhắn bằng ngôn ngữ tự nhiên kèm mã số/tên task (ví dụ: *"Task #171 đã hoàn thành"*, *"Xong task 171 rồi"*), dù qua **nhắn riêng 1-1** hay **chat trong nhóm tag `@Troly Ming`**:
   - **BẮT BUỘC** gọi ngay `odoo_cli complete_task <task_id> "<Tên NV>" "<Kết quả/Ghi chú>"` để chuyển trạng thái task sang Hoàn tất (`1_done`) trên Odoo ERP.
   - Hệ thống `complete_task` sẽ tự động gửi báo cáo ngắn gọn 1-1 cho CEO Anh Minh (`3322195382887364919`).
+
+## CẬP NHẬT BÌNH LUẬN / GHI CHÚ HỖ TRỢ LÊN ODOO CHATTER
+- Mỗi khi nhân sự nhắn tin (qua 1-1 hoặc tag `@Troly Ming` trong nhóm) có **kèm mã số Task** (VD: `Task #171`) để bình luận, báo tiến độ, nêu khó khăn hoặc nhờ hỗ trợ (chưa phải hoàn tất):
+  - **BẮT BUỘC** gọi `odoo_cli comment_task <task_id> "<Tên NV>" "<Nội dung bình luận/hỗ trợ>"` để ghi thẳng vào Chatter của Task đó trên Odoo ERP.

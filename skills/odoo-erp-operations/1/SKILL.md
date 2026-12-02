@@ -139,3 +139,6 @@ odoo_cli add_adhoc_task "<Chi nhánh>" "<Tiêu đề việc>" "[Tên nhân sự]
   `odoo_cli todo_close_day "<Zalo_UID>" '[{"index":1,"status":"done"},{"index":2,"status":"rescheduled","days":1}]'`
 - Xem bảng tổng hợp hiệu suất tháng:
   `odoo_cli todo_monthly_score "[MM/YYYY]"`
+
+- Ghi bình luận / yêu cầu hỗ trợ của nhân sự lên Chatter của Task:
+  `odoo_cli comment_task <task_id> "<Tên NV>" "<Nội dung>"`
