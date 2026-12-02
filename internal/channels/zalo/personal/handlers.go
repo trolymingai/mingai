@@ -50,6 +50,15 @@ func (c *Channel) handleDM(msg protocol.UserMessage) {
 
 	// Fast-path: When staff/user in DM sends a sticker, icon/emoji, or casual social acknowledgment/courtesy,
 	// react with heart (thả tim) to confirm receipt and do NOT spam text reply.
+	lowTrim := strings.ToLower(strings.TrimSpace(content))
+	if lowTrim == "hi" || lowTrim == "hello" || lowTrim == "alo" || lowTrim == "chào" {
+		sess := c.session()
+		if sess != nil {
+			_, _ = protocol.SendMessage(ctx, sess, threadID, protocol.ThreadTypeUser, "Dạ em chào anh/chị ạ! Em có thể hỗ trợ gì cho mình hôm nay ạ? ✨")
+		}
+		return
+	}
+
 	isSticker := msg.Data.MsgType == "chat.sticker"
 	isEmoji := isOnlyEmojiOrSticker(content)
 	if isSticker || isEmoji || isSocialAckOrPleasantry(content) {
