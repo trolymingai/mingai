@@ -127,3 +127,15 @@ Khi CHT hoặc CEO giao việc đột xuất cho chi nhánh trong ngày:
 odoo_cli add_adhoc_task "<Chi nhánh>" "<Tiêu đề việc>" "[Tên nhân sự]" "[Hạn chót]" "[Mức độ ưu tiên: 0/1]"
 ```
 *Tạo task trên Odoo Project của chi nhánh đó, gắn tag đỏ 'Nhiệm vụ phát sinh' và tự động tính vào tiến độ ca.*
+
+---
+
+## 10. Quản Lý To-Do List Ngày & Đo Hiệu Suất Theo Tỷ Trọng (%)
+- Tạo danh sách To-Do trong ngày (tổng `weight_pct` bắt buộc = 100):
+  `odoo_cli todo_create_batch "<Zalo_UID>" '[{"title":"...","weight_pct":70},{"title":"...","weight_pct":30}]'`
+- Xem danh sách To-Do hôm nay:
+  `odoo_cli todo_list_today "<Zalo_UID>"`
+- Chốt sổ cuối ngày (`status`: `done` | `cancelled` | `rescheduled`, nếu `rescheduled` thêm `"days": 1` hoặc `2`):
+  `odoo_cli todo_close_day "<Zalo_UID>" '[{"index":1,"status":"done"},{"index":2,"status":"rescheduled","days":1}]'`
+- Xem bảng tổng hợp hiệu suất tháng:
+  `odoo_cli todo_monthly_score "[MM/YYYY]"`
