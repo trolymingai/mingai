@@ -447,8 +447,8 @@ def audit_checkin(target_date_str, dry_run=False):
         print(f"\n✅ [TUÂN THỦ CHỈ ĐẠO] Toàn bộ 5/5 chi nhánh đã check-in đầy đủ cho ngày {target_date_str}.")
         print(f"\nNỘI DUNG TIN NHẮN BÁO CÁO ĐỦ:\n{completed_msg}")
         if not dry_run:
-            ok = send_zalo_message("1881054622185721143", completed_msg)
-            print(f"[Zalo] Kết quả gửi báo cáo đủ vào nhóm 1881054622185721143: {ok}")
+            ok = send_zalo_message("8819751389331099979", completed_msg)
+            print(f"[Zalo] Kết quả gửi báo cáo đủ vào nhóm 8819751389331099979: {ok}")
     else:
         d_obj = datetime.datetime.strptime(target_date_str, "%Y-%m-%d")
         date_vn_formatted = d_obj.strftime("%d/%m/%Y")
