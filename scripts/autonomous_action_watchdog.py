@@ -497,7 +497,10 @@ def check_and_track_ceo_directives(now_vn, now_str):
             time_diff = (now_vn.replace(tzinfo=None) - last_remind_time).total_seconds()
             
             # Đôn đốc mỗi 20 phút CHỈ TRONG GIỜ HOẠT ĐỘNG (06:30 - 22:00)
-            if time_diff >= 20 * 60:
+            low_inst = (instruction or "").lower()
+            is_long_term = any(kw in low_inst for kw in ["tuần", "ngày", "tháng", "tạo task", "deadline", "hạn"])
+            required_interval = 24 * 3600 if is_long_term else 20 * 60
+            if time_diff >= required_interval:
                 current_count = d.get("remind_count", 1)
                 if current_count >= 3:
                     # Đã đôn đốc đủ 3 lần, dừng nhắc tự động để tránh spam làm phiền nhân sự và loãng nhóm
