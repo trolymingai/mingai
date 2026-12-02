@@ -97,7 +97,7 @@ def check_tasks():
         tasks = models.execute_kw(
             ODOO_DB, ODOO_UID, ODOO_API_KEY,
             "project.task", "search_read",
-            [[["state", "in", ["01_in_progress", "02_changes_requested"]], ["date_deadline", "!=", False]]],
+            [[["state", "in", ["01_in_progress", "02_changes_requested"]], ["project_id", "!=", 10], ["date_deadline", "!=", False]]],
             {"fields": ["id", "name", "project_id", "date_deadline", "user_ids", "description"]}
         )
     except Exception as e:

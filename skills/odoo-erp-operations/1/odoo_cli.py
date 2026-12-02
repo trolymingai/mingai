@@ -832,6 +832,163 @@ def escalate_shift(branch, shift_type="open", level="1", reason=""):
 
 
 
+
+TODO_DB_PATH = "/app/workspace/.media/daily_todos.sqlite"
+TODO_PROJECT_ID = 10
+TODO_PILOT_USERS = {
+    "3322195382887364919": {"name": "Vương Minh", "odoo_uid": 10, "team": "CEO"},
+    "2286546296357169558": {"name": "Hoàng Ngọc", "odoo_uid": 25, "team": "Marketing"},
+    "800492525149003062": {"name": "Nguyễn Thị Hồng Vân", "odoo_uid": 12, "team": "Marketing"},
+    "7832478623954621343": {"name": "Trang Tran", "odoo_uid": 33, "team": "Marketing"},
+    "5428716344187981947": {"name": "Huỳnh Nguyệt", "odoo_uid": 15, "team": "R&D"},
+}
+
+def _init_todo_db():
+    import sqlite3
+    conn = sqlite3.connect(TODO_DB_PATH)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS daily_todos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            zalo_uid TEXT NOT NULL,
+            staff_name TEXT NOT NULL,
+            work_date TEXT NOT NULL,
+            item_index INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            weight_pct INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            rescheduled_to TEXT,
+            odoo_task_id INTEGER,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE(zalo_uid, work_date, item_index)
+        )
+    """)
+    conn.commit()
+    return conn
+
+def todo_create_batch(zalo_uid, items_json):
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    work_date = now_vn.strftime("%Y-%m-%d")
+    now_str = now_vn.strftime("%Y-%m-%d %H:%M:%S")
+    items = json.loads(items_json) if isinstance(items_json, str) else items_json
+
+    total_pct = sum(int(it["weight_pct"]) for it in items)
+    if total_pct != 100:
+        print(json.dumps({"status": "error", "error": f"Tổng tỷ trọng hiện tại là {total_pct}%, phải bằng 100%.", "total_pct": total_pct}, ensure_ascii=False))
+        return
+
+    user_info = TODO_PILOT_USERS.get(str(zalo_uid), {"name": str(zalo_uid), "odoo_uid": None, "team": "General"})
+    models = get_models()
+    tag_id = get_or_create_tag("To-Do Ngày", color=2)
+    conn = _init_todo_db()
+
+    # Clear existing pending items for today if user re-submits their daily plan
+    conn.execute("DELETE FROM daily_todos WHERE zalo_uid = ? AND work_date = ? AND status = 'pending'", (str(zalo_uid), work_date))
+
+    created = []
+    for idx, it in enumerate(items, start=1):
+        title = it["title"].strip()
+        pct = int(it["weight_pct"])
+        task_vals = {
+            "name": f"[{pct}%] {title}",
+            "project_id": TODO_PROJECT_ID,
+            "date_deadline": f"{work_date} 17:00:00",
+            "description": f"To-Do Ngày {work_date} | Nhân sự: {user_info['name']} | Tỷ trọng: {pct}%",
+            "tag_ids": [(6, 0, [tag_id])] if tag_id else False,
+        }
+        if user_info.get("odoo_uid"):
+            task_vals["user_ids"] = [(6, 0, [user_info["odoo_uid"]])]
+        tid = models.execute_kw(ODOO_DB, ODOO_UID, ODOO_API_KEY, "project.task", "create", [task_vals])
+        conn.execute(
+            "INSERT OR REPLACE INTO daily_todos (zalo_uid, staff_name, work_date, item_index, title, weight_pct, status, odoo_task_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)",
+            (str(zalo_uid), user_info["name"], work_date, idx, title, pct, tid, now_str, now_str)
+        )
+        created.append({"index": idx, "title": title, "weight_pct": pct, "odoo_task_id": tid})
+
+    conn.commit()
+    conn.close()
+    print(json.dumps({"status": "success", "work_date": work_date, "staff": user_info["name"], "total_pct": 100, "items": created}, ensure_ascii=False, indent=2))
+
+def todo_list_today(zalo_uid):
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    work_date = now_vn.strftime("%Y-%m-%d")
+    conn = _init_todo_db()
+    rows = conn.execute(
+        "SELECT item_index, title, weight_pct, status, odoo_task_id FROM daily_todos WHERE zalo_uid = ? AND work_date = ? ORDER BY item_index",
+        (str(zalo_uid), work_date)
+    ).fetchall()
+    conn.close()
+    items = [{"index": r[0], "title": r[1], "weight_pct": r[2], "status": r[3], "odoo_task_id": r[4]} for r in rows]
+    print(json.dumps({"status": "success", "work_date": work_date, "items": items}, ensure_ascii=False, indent=2))
+
+def todo_close_day(zalo_uid, updates_json):
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    work_date = now_vn.strftime("%Y-%m-%d")
+    now_str = now_vn.strftime("%Y-%m-%d %H:%M:%S")
+    updates = json.loads(updates_json) if isinstance(updates_json, str) else updates_json
+
+    models = get_models()
+    conn = _init_todo_db()
+    for u in updates:
+        idx = int(u["index"])
+        st = u["status"] # done | cancelled | rescheduled
+        resched_days = int(u.get("days", 1))
+        row = conn.execute(
+            "SELECT odoo_task_id, title, weight_pct FROM daily_todos WHERE zalo_uid = ? AND work_date = ? AND item_index = ?",
+            (str(zalo_uid), work_date, idx)
+        ).fetchone()
+        if not row:
+            continue
+        tid, title, pct = row
+        resched_date = None
+        if st == "done":
+            if tid:
+                models.execute_kw(ODOO_DB, ODOO_UID, ODOO_API_KEY, "project.task", "write", [[tid], {"state": "1_done"}])
+        elif st == "cancelled":
+            if tid:
+                models.execute_kw(ODOO_DB, ODOO_UID, ODOO_API_KEY, "project.task", "write", [[tid], {"state": "1_canceled"}])
+        elif st == "rescheduled":
+            resched_date = (now_vn + datetime.timedelta(days=resched_days)).strftime("%Y-%m-%d")
+            if tid:
+                models.execute_kw(ODOO_DB, ODOO_UID, ODOO_API_KEY, "project.task", "write", [[tid], {"date_deadline": f"{resched_date} 17:00:00"}])
+        conn.execute(
+            "UPDATE daily_todos SET status = ?, rescheduled_to = ?, updated_at = ? WHERE zalo_uid = ? AND work_date = ? AND item_index = ?",
+            (st, resched_date, now_str, str(zalo_uid), work_date, idx)
+        )
+    conn.commit()
+    rows = conn.execute(
+        "SELECT item_index, title, weight_pct, status, rescheduled_to FROM daily_todos WHERE zalo_uid = ? AND work_date = ? ORDER BY item_index",
+        (str(zalo_uid), work_date)
+    ).fetchall()
+    conn.close()
+
+    score = sum(r[2] for r in rows if r[3] == "done")
+    summary = [{"index": r[0], "title": r[1], "weight_pct": r[2], "status": r[3], "rescheduled_to": r[4]} for r in rows]
+    print(json.dumps({"status": "success", "work_date": work_date, "daily_score_pct": score, "items": summary}, ensure_ascii=False, indent=2))
+
+def todo_monthly_score(month_str=None):
+    now_vn = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)
+    if not month_str:
+        month_str = now_vn.strftime("%Y-%m")
+    elif "/" in month_str:
+        m, y = month_str.split("/")
+        month_str = f"{y}-{m.zfill(2)}"
+    conn = _init_todo_db()
+    rows = conn.execute(
+        "SELECT staff_name, work_date, SUM(CASE WHEN status = 'done' THEN weight_pct ELSE 0 END) AS day_score FROM daily_todos WHERE work_date LIKE ? GROUP BY staff_name, work_date",
+        (f"{month_str}%",)
+    ).fetchall()
+    conn.close()
+
+    by_staff = {}
+    for name, wdate, dscore in rows:
+        by_staff.setdefault(name, []).append(dscore)
+    board = [
+        {"staff": name, "days_logged": len(scores), "avg_score_pct": round(sum(scores) / len(scores), 1)}
+        for name, scores in sorted(by_staff.items())
+    ]
+    print(json.dumps({"status": "success", "month": month_str, "leaderboard": board}, ensure_ascii=False, indent=2))
+
 def add_interaction_point(employee_name, reason="", branch="Ming Coffee", points=1):
     models = get_models()
     now_utc = datetime.datetime.now(datetime.timezone.utc)
@@ -2273,6 +2430,14 @@ if __name__ == "__main__":
             sys.exit(1)
         search_employee(sys.argv[2])
 
+    elif cmd == "todo_create_batch":
+        todo_create_batch(sys.argv[2], sys.argv[3])
+    elif cmd == "todo_list_today":
+        todo_list_today(sys.argv[2])
+    elif cmd == "todo_close_day":
+        todo_close_day(sys.argv[2], sys.argv[3])
+    elif cmd == "todo_monthly_score":
+        todo_monthly_score(sys.argv[2] if len(sys.argv) > 2 else None)
     elif cmd == "engagement_monthly_report":
         m = sys.argv[2] if len(sys.argv) > 2 else None
         engagement_monthly_report(m)
