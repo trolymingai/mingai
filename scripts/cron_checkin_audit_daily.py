@@ -448,7 +448,7 @@ def audit_checkin(target_date_str, dry_run=False):
         d_obj = datetime.datetime.strptime(target_date_str, "%Y-%m-%d")
         date_vn_formatted = d_obj.strftime("%d/%m/%Y")
         branch_lines = [
-            f"• {stat['name']}: Đầy đủ ({stat['count']} ảnh)"
+            f"• {stat['name']}: Đầy đủ"
             for stat in branch_stats.values()
         ]
         branch_text = "\n".join(branch_lines)
