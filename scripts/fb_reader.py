@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """
-fb_reader.py - Extract public Facebook post text, images, and video frames for Ming AI.
+fb_reader.py - Extract Facebook post text, images, and video frames for Ming AI.
+Supports optional Netscape cookies at /app/workspace/.media/fb_cookies.txt.
 """
 import hashlib
 import html
+import http.cookiejar
 import json
 import os
 import re
@@ -13,14 +15,25 @@ import urllib.request
 
 YTDLP = "/app/workspace/.media/yt-dlp"
 MEDIA_DIR = "/app/workspace/.media"
+COOKIES_FILE = "/app/workspace/.media/fb_cookies.txt"
+
+def build_opener():
+    if os.path.exists(COOKIES_FILE):
+        cj = http.cookiejar.MozillaCookieJar(COOKIES_FILE)
+        try:
+            cj.load(ignore_discard=True, ignore_expires=True)
+            return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        except Exception:
+            pass
+    return urllib.request.build_opener()
 
 def fetch_og_meta(url):
-    headers = {
-        "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    opener = build_opener()
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
-    }
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    })
+    with opener.open(req, timeout=15) as resp:
         raw = resp.read().decode("utf-8", errors="replace")
 
     def get_meta(prop):
@@ -37,8 +50,9 @@ def fetch_og_meta(url):
     }
 
 def download_file(url, out_path):
+    opener = build_opener()
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as r, open(out_path, "wb") as f:
+    with opener.open(req, timeout=20) as r, open(out_path, "wb") as f:
         f.write(r.read())
 
 def main():
@@ -50,10 +64,12 @@ def main():
     h = hashlib.md5(url.encode()).hexdigest()[:10]
     result = {"status": "ok", "url": url, "title": "", "description": "", "images": [], "frames": []}
 
+    cookie_args = ["--cookies", COOKIES_FILE] if os.path.exists(COOKIES_FILE) else []
+
     # 1. Try yt-dlp for video/reel/post metadata
     try:
         proc = subprocess.run(
-            [YTDLP, "--dump-json", "--no-playlist", "--no-warnings", url],
+            [YTDLP, *cookie_args, "--dump-json", "--no-playlist", "--no-warnings", url],
             capture_output=True, text=True, timeout=30
         )
         if proc.returncode == 0 and proc.stdout.strip():
@@ -70,10 +86,9 @@ def main():
                     result["images"].append(img_path)
                 except Exception:
                     pass
-            # Download short video (<= 40MB) and extract 3 key frames with ffmpeg
             vid_path = f"/tmp/fb_{h}.mp4"
             dl = subprocess.run(
-                [YTDLP, "-f", "worst[ext=mp4]/worst", "--max-filesize", "40M", "-o", vid_path, "--no-playlist", url],
+                [YTDLP, *cookie_args, "-f", "worst[ext=mp4]/worst", "--max-filesize", "40M", "-o", vid_path, "--no-playlist", url],
                 capture_output=True, text=True, timeout=45
             )
             if dl.returncode == 0 and os.path.exists(vid_path):
@@ -94,7 +109,7 @@ def main():
     except Exception:
         pass
 
-    # 2. Fallback to OpenGraph meta for photo/text posts
+    # 2. Fallback to OpenGraph meta
     try:
         og = fetch_og_meta(url)
         result["title"] = og["title"]
@@ -107,7 +122,7 @@ def main():
             except Exception:
                 pass
         if not result["title"] and not result["description"] and not result["images"]:
-            print(json.dumps({"status": "blocked", "url": url, "reason": "Bài viết/video Facebook đang ở chế độ riêng tư hoặc yêu cầu đăng nhập."}, ensure_ascii=False, indent=2))
+            print(json.dumps({"status": "blocked", "url": url, "reason": "Bài viết/video Facebook đang ở chế độ riêng tư hoặc thiếu fb_cookies.txt."}, ensure_ascii=False, indent=2))
         else:
             print(json.dumps(result, ensure_ascii=False, indent=2))
     except Exception as e:
