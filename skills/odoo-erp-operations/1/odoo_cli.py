@@ -273,6 +273,41 @@ def subscribe_leaders(task_id):
     except Exception:
         return False
 
+
+def add_checkin_holiday(branch, dates_csv):
+    h_file = "/app/workspace/.media/checkin_holidays.json"
+    b_low = (branch or "").lower()
+    b_code = None
+    if any(k in b_low for k in ["lê duẩn", "ld", "le duan"]):
+        b_code = "GOO_LD"
+    elif any(k in b_low for k in ["a2", "goo-a2"]):
+        b_code = "GOO_A2"
+    elif any(k in b_low for k in ["phước thể", "pt", "phuoc the"]):
+        b_code = "GOO_PT"
+    elif any(k in b_low for k in ["a3", "liên hương", "lien huong"]):
+        b_code = "MING_A3"
+    elif any(k in b_low for k in ["phan rí", "pr", "phan ri"]):
+        b_code = "MING_PR"
+    if not b_code:
+        print(json.dumps({"status": "error", "error": f"Không nhận diện được chi nhánh: {branch}"}, ensure_ascii=False))
+        return
+
+    data = {}
+    if os.path.exists(h_file):
+        try:
+            with open(h_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = {}
+
+    dates = [d.strip() for d in str(dates_csv).split(",") if d.strip()]
+    existing = set(data.get(b_code, []))
+    existing.update(dates)
+    data[b_code] = sorted(existing)
+    with open(h_file, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(json.dumps({"status": "success", "branch_code": b_code, "dates": data[b_code]}, ensure_ascii=False))
+
 def comment_task(task_id, emp_identifier, comment_text):
     models = get_models()
     task_id = int(task_id)
@@ -2571,6 +2606,8 @@ if __name__ == "__main__":
         todo_list_today(sys.argv[2])
     elif cmd == "todo_close_day":
         todo_close_day(sys.argv[2], sys.argv[3])
+    elif cmd == "add_checkin_holiday":
+        add_checkin_holiday(sys.argv[2], sys.argv[3])
     elif cmd == "comment_task":
         comment_task(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "log_contribution":

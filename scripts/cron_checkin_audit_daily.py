@@ -410,8 +410,22 @@ def audit_checkin(target_date_str, dry_run=False):
             unresolved_items.append({"sender": sender, "created_at": created_at, "content_snippet": content[:60]})
 
     print("\n--- KẾT QUẢ RÀ SOÁT CHECK-IN THỰC TẾ ---")
+    holiday_map = {}
+    h_file = "/var/lib/docker/volumes/goclaw_goclaw-workspace/_data/.media/checkin_holidays.json"
+    if os.path.exists(h_file):
+        try:
+            with open(h_file, "r", encoding="utf-8") as hf:
+                holiday_map = json.load(hf)
+        except Exception:
+            holiday_map = {}
+
     missing_branches = []
     for b_code, stat in branch_stats.items():
+        is_holiday = target_date_str in holiday_map.get(b_code, [])
+        stat["is_holiday"] = is_holiday
+        if is_holiday:
+            print(f"• {stat['name']}: TẠM NGHỈ (Miễn kiểm tra)")
+            continue
         senders_str = ", ".join(stat["senders"]) if stat["senders"] else "Chưa có ai"
         status_str = f"ĐẦY ĐỦ ({stat['count']} ảnh, người gửi: {senders_str})" if stat["count"] > 0 else "THIẾU CHECK-IN (0 ảnh)"
         print(f"• {stat['name']}: {status_str}")
@@ -448,7 +462,7 @@ def audit_checkin(target_date_str, dry_run=False):
         d_obj = datetime.datetime.strptime(target_date_str, "%Y-%m-%d")
         date_vn_formatted = d_obj.strftime("%d/%m/%Y")
         branch_lines = [
-            f"• {stat['name']}: Đầy đủ"
+            f"• {stat['name']}: {'Tạm nghỉ (Miễn kiểm tra)' if stat.get('is_holiday') else 'Đầy đủ'}"
             for stat in branch_stats.values()
         ]
         branch_text = "\n".join(branch_lines)

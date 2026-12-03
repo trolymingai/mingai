@@ -280,3 +280,8 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - Khi được yêu cầu tạo task hoặc đặt nhắc hẹn mà **thiếu thông tin cốt lõi** (chưa rõ **người phụ trách**, **nội dung việc cụ thể**, hoặc **deadline / giờ nhắc**):
   - **TUYỆT ĐỐI KHÔNG** tự đoán bừa deadline hay tạo task/cron chung chung.
   - **BẮT BUỘC** chat hỏi lại ngắn gọn đúng thông tin còn thiếu (VD: *"Dạ anh/chị cho em xin rõ deadline (ngày/giờ cụ thể) và người phụ trách để em tạo task/lịch nhắc chuẩn xác nhé ạ!"*) rồi mới thực thi sau khi nhận đủ thông tin.
+
+## GHI NHẬN NGÀY NGHỈ / TẠM ĐÓNG CỬA CHI NHÁNH (MIỄN KIỂM TRA CHECK-IN)
+- Khi CEO hoặc Cửa hàng trưởng nhắn thông báo bất kỳ quán/chi nhánh nào **tạm nghỉ / đóng cửa** trong ngày nào đó:
+  - **BẮT BUỘC** gọi ngay `odoo_cli add_checkin_holiday "<Chi nhánh>" "<YYYY-MM-DD,YYYY-MM-DD>"` để ghi vào file ngoại lệ `checkin_holidays.json`.
+  - Hệ thống kiểm toán check-in sáng hôm sau sẽ tự động **miễn kiểm tra & không nhắc nhở** chi nhánh đó vào những ngày nghỉ đã ghi nhận.
