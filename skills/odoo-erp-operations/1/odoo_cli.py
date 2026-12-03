@@ -308,6 +308,128 @@ def add_checkin_holiday(branch, dates_csv):
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(json.dumps({"status": "success", "branch_code": b_code, "dates": data[b_code]}, ensure_ascii=False))
 
+
+def _send_ws_msg(to_id, message_text):
+    import base64, os, socket, struct
+    token = os.environ.get("GOCLAW_GATEWAY_TOKEN", "")
+    if not token:
+        return False
+    try:
+        s = socket.create_connection(("127.0.0.1", 18790), timeout=5)
+        key = base64.b64encode(os.urandom(16)).decode()
+        s.sendall((
+            "GET /ws HTTP/1.1\r\n"
+            "Host: 127.0.0.1:18790\r\n"
+            "Upgrade: websocket\r\n"
+            "Connection: Upgrade\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            "Sec-WebSocket-Version: 13\r\n\r\n"
+        ).encode())
+        resp = b""
+        while b"\r\n\r\n" not in resp:
+            chunk = s.recv(4096)
+            if not chunk:
+                break
+            resp += chunk
+
+        def send_frame(payload_str):
+            data = payload_str.encode("utf-8")
+            mask = os.urandom(4)
+            header = bytearray([0x81])
+            n = len(data)
+            if n < 126:
+                header.append(0x80 | n)
+            elif n < 65536:
+                header.append(0x80 | 126)
+                header.extend(struct.pack("!H", n))
+            else:
+                header.append(0x80 | 127)
+                header.extend(struct.pack("!Q", n))
+            header.extend(mask)
+            masked = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            s.sendall(bytes(header) + masked)
+
+        send_frame(json.dumps({"type": "req", "id": "auth", "method": "connect", "params": {"token": token, "user_id": "system"}}))
+        s.recv(4096)
+        send_frame(json.dumps({
+            "type": "req",
+            "id": f"ws_{to_id}_{int(datetime.datetime.now().timestamp()*1000)}",
+            "method": "send",
+            "params": {"channel": "zalo-ming-ai", "to": str(to_id), "message": message_text}
+        }))
+        s.recv(4096)
+        s.close()
+        return True
+    except Exception:
+        return False
+
+def escalate_ai_it_support(reporter_name, source_ctx, issue_text):
+    models = get_models()
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_vn = now_utc + datetime.timedelta(hours=7)
+    deadline_utc = (now_utc + datetime.timedelta(hours=48)).strftime("%Y-%m-%d %H:%M:%S")
+    deadline_vn = (now_vn + datetime.timedelta(hours=48)).strftime("%d/%m/%Y %H:%M")
+
+    tag_id = get_or_create_tag("IT / AI Support", color=1)
+    title = f"[Hỗ trợ ERP/AI] {issue_text.strip()[:70]}"
+    desc = (
+        f"<p><b>Yêu cầu hỗ trợ / Báo lỗi ERP & AI</b></p>"
+        f"<p>• <b>Người báo:</b> {reporter_name}<br/>"
+        f"• <b>Nguồn:</b> {source_ctx}<br/>"
+        f"• <b>Thời gian:</b> {now_vn.strftime('%d/%m/%Y %H:%M')}<br/>"
+        f"• <b>Hạn xử lý (48h):</b> {deadline_vn}<br/>"
+        f"• <b>Nội dung chi tiết:</b> {issue_text}</p>"
+    )
+    tid = models.execute_kw(
+        ODOO_DB, ODOO_UID, ODOO_API_KEY,
+        "project.task", "create",
+        [{
+            "name": title,
+            "project_id": 8,
+            "user_ids": [(6, 0, [26])],  # Hồng Hoàng
+            "date_deadline": deadline_utc,
+            "priority": "1",
+            "description": desc,
+            "tag_ids": [(6, 0, [tag_id])] if tag_id else False,
+        }]
+    )
+    subscribe_leaders(tid)
+
+    NL = chr(10)
+    core_msg = (
+        f"🚨 [YÊU CẦU HỖ TRỢ ERP / AI - TASK #{tid}]{NL}{NL}"
+        f"@Hồng Hoàng có yêu cầu hỗ trợ / báo lỗi mới cần xử lý trong 48 giờ (Hạn: {deadline_vn}):{NL}"
+        f"• Người gửi: {reporter_name} ({source_ctx}){NL}"
+        f"• Nội dung: {issue_text}{NL}"
+        f"• Link Odoo: https://erp.mingcoffeemore.com/odoo/project/8/tasks/{tid}{NL}{NL}"
+        f"✨ Tự do, Gắn kết, Hiệu suất."
+    )
+    dm_hoang = (
+        f"⏰ [ĐÔN ĐỐC HỖ TRỢ ERP / AI - TASK #{tid}]{NL}{NL}"
+        f"Chào Hồng Hoàng, hệ thống vừa tiếp nhận yêu cầu hỗ trợ từ {reporter_name} ({source_ctx}) và giao Task #{tid} cho bạn (hạn 48h đến {deadline_vn}):{NL}"
+        f"\"{issue_text}\"{NL}{NL}"
+        f"Bạn kiểm tra xử lý sớm và cập nhật hoàn tất trên Odoo nhé!"
+    )
+    dm_ceo = (
+        f"📌 [BÁO CÁO TẠO TASK HỖ TRỢ ERP/AI - #{tid}]{NL}"
+        f"• Người báo: {reporter_name} ({source_ctx}){NL}"
+        f"• Phụ trách: Hồng Hoàng (Hạn 48h: {deadline_vn}){NL}"
+        f"• Nội dung: {issue_text[:150]}"
+    )
+
+    ok_core = _send_ws_msg("7937926048680102404", core_msg)
+    ok_hoang = _send_ws_msg("131714954850459646", dm_hoang)
+    ok_ceo = _send_ws_msg("3322195382887364919", dm_ceo)
+
+    print(json.dumps({
+        "status": "success",
+        "task_id": tid,
+        "deadline_vn": deadline_vn,
+        "notified_core_group": ok_core,
+        "notified_hong_hoang_dm": ok_hoang,
+        "notified_ceo_dm": ok_ceo,
+    }, ensure_ascii=False, indent=2))
+
 def comment_task(task_id, emp_identifier, comment_text):
     models = get_models()
     task_id = int(task_id)
@@ -2608,6 +2730,8 @@ if __name__ == "__main__":
         todo_close_day(sys.argv[2], sys.argv[3])
     elif cmd == "add_checkin_holiday":
         add_checkin_holiday(sys.argv[2], sys.argv[3])
+    elif cmd == "escalate_ai_it_support":
+        escalate_ai_it_support(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "comment_task":
         comment_task(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "log_contribution":

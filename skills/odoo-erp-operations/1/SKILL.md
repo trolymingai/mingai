@@ -142,3 +142,6 @@ odoo_cli add_adhoc_task "<Chi nhánh>" "<Tiêu đề việc>" "[Tên nhân sự]
 
 - Ghi bình luận / yêu cầu hỗ trợ của nhân sự lên Chatter của Task:
   `odoo_cli comment_task <task_id> "<Tên NV>" "<Nội dung>"`
+
+- Báo cáo sự cố / yêu cầu hỗ trợ ERP hoặc AI lên nhóm AI CORE TEAM - MING & giao Task 48h cho Hồng Hoàng:
+  `odoo_cli escalate_ai_it_support "<Tên người gửi>" "<Nguồn>" "<Nội dung>"`
