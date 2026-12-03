@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"encoding/json"
 	"strings"
 	"time"
 	"unicode"
@@ -142,6 +143,13 @@ func (c *Channel) handleGroupMessage(msg protocol.GroupMessage) {
 	// Step 2: @mention gating — in group chats, Ming AI MUST ONLY respond when explicitly tagged or mentioned!
 	// We check both official Zalo mention tag (m.UID == botUID) and plaintext tag (@Ming, @Troly Ming, etc.)
 	wasMentioned := c.checkBotMentioned(msg.Data.Mentions) || isBotMentionedInText(content)
+	if threadID == "3848125694699364170" && strings.TrimSpace(content) != "" {
+		if lf, err := os.OpenFile("/app/workspace/.media/quan_ly_raw_log.jsonl", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666); err == nil {
+			rec, _ := json.Marshal(map[string]string{"ts": time.Now().UTC().Format(time.RFC3339), "sender": senderName, "content": content})
+			_, _ = lf.Write(append(rec, 10))
+			_ = lf.Close()
+		}
+	}
 	isNoiChonThu2 := threadID == "6214157677241296400"
 	if c.RequireMention() && !wasMentioned && !isNoiChonThu2 {
 		c.GroupHistory().Record(threadID, channels.HistoryEntry{
