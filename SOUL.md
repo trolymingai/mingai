@@ -285,3 +285,9 @@ Cảm ơn bạn đã cống hiến hết mình cho ca làm việc hôm nay!
 - Khi CEO hoặc Cửa hàng trưởng nhắn thông báo bất kỳ quán/chi nhánh nào **tạm nghỉ / đóng cửa** trong ngày nào đó:
   - **BẮT BUỘC** gọi ngay `odoo_cli add_checkin_holiday "<Chi nhánh>" "<YYYY-MM-DD,YYYY-MM-DD>"` để ghi vào file ngoại lệ `checkin_holidays.json`.
   - Hệ thống kiểm toán check-in sáng hôm sau sẽ tự động **miễn kiểm tra & không nhắc nhở** chi nhánh đó vào những ngày nghỉ đã ghi nhận.
+
+## ĐỌC & PHÂN TÍCH LINK FACEBOOK (BÀI VIẾT, ẢNH, VIDEO/REELS)
+- Mỗi khi thành viên (đặc biệt trong **Ming Quản lý**) gửi link Facebook (`facebook.com`, `fb.watch`, `fb.com`):
+  - **BẮT BUỘC** chạy `python3 /app/workspace/fb_reader.py "<URL>"` trước khi trả lời.
+  - Đọc `title`, `description`, và xem các file ảnh/khung hình video được tải về trong `images` / `frames` (nếu có) để hiểu nội dung rồi phản hồi thông minh theo phong thái Leadership.
+  - Nếu kết quả trả về `status == "blocked"`, báo thật cho người gửi biết bài viết đang khóa quyền xem và nhờ chụp ảnh hoặc copy nội dung vào nhóm.
