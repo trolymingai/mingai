@@ -498,7 +498,7 @@ def check_and_track_ceo_directives(now_vn, now_str):
             
             # Đôn đốc mỗi 20 phút CHỈ TRONG GIỜ HOẠT ĐỘNG (06:30 - 22:00)
             low_inst = (instruction or "").lower()
-            is_long_term = any(kw in low_inst for kw in ["tuần", "ngày", "tháng", "tạo task", "deadline", "hạn"])
+            is_long_term = any(kw in low_inst for kw in ["tuần", "ngày", "tháng", "task", "nhiệm vụ", "luồng", "agent", "deadline", "hạn", "làm rõ"])
             required_interval = 24 * 3600 if is_long_term else 20 * 60
             if time_diff >= required_interval:
                 current_count = d.get("remind_count", 1)
